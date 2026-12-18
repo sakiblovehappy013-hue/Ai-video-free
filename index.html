@@ -131,3 +131,134 @@ document.getElementById('close').onclick = function () {
 
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #111; color: #eee; }
+  header { background: #1b1b1b; padding: 16px; text-align: center; font-size: 24px; font-weight: bold; }
+  .top-ad, .bottom-ad { max-width: 900px; margin: 12px auto; text-align: center; min-height: 60px; background: #222; padding: 8px; }
+  .grid { max-width: 900px; margin: 16px auto; padding: 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #1e1e1e; border-radius: 8px; overflow: hidden; cursor: pointer; }
+  .card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+  .card h3 { padding: 10px; font-size: 16px; }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 10; overflow-y: auto; }
+  #modal-inner { max-width: 800px; margin: 20px auto; padding: 12px; position: relative; }
+  #close { position: absolute; right: 12px; top: 0; font-size: 32px; cursor: pointer; }
+  #adBox { display: none; background: #000; text-align: center; padding: 20px; margin-top: 40px; }
+  #adContent { min-height: 200px; background: #222; margin-bottom: 12px; padding: 12px; }
+  #skipBtn { padding: 10px 20px; font-size: 16px; border: none; border-radius: 6px; background: #555; color: #fff; }
+  #skipBtn.ready { background: #e50914; cursor: pointer; }
+  #playerBox { display: none; margin-top: 40px; }
+  video { width: 100%; background: #000; border-radius: 8px; }
+  #dl { display: inline-block; margin-top: 12px; padding: 10px 20px; background: #0a7; color: #fff; text-decoration: none; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<header>আমার ভিডিও সাইট</header>
+
+<!-- ওপরের বিজ্ঞাপন: এখানে আপনার বিজ্ঞাপন নেটওয়ার্কের কোড বসান -->
+<div class="top-ad">
+  এখানে ব্যানার বিজ্ঞাপনের কোড বসবে
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- নিচের বিজ্ঞাপন: এখানেও বিজ্ঞাপনের কোড বসান -->
+<div class="bottom-ad">
+  এখানে ব্যানার বিজ্ঞাপনের কোড বসবে
+</div>
+
+<div id="modal">
+  <div id="modal-inner">
+    <span id="close">&times;</span>
+
+    <!-- ভিডিওর আগের ১০ সেকেন্ডের বিজ্ঞাপন -->
+    <div id="adBox">
+      <div id="adContent">
+        <!-- এখানে ভিডিও বিজ্ঞাপনের কোড বা ছবির লিংক বসান -->
+        আপনার বিজ্ঞাপন এখানে চলবে
+      </div>
+      <button id="skipBtn" disabled>স্কিপ করতে ১০ সেকেন্ড অপেক্ষা করুন</button>
+    </div>
+
+    <div id="playerBox">
+      <video id="player" controls></video>
+      <h2 id="vtitle" style="margin-top:10px"></h2>
+      <a id="dl" href="#" download>ডাউনলোড করুন</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== আপনার ভিডিওর তালিকা =====
+// নতুন ভিডিও যোগ করতে একটা নতুন লাইন কপি করে বসান।
+// thumb = ছবির লিংক, src = ভিডিও ফাইলের সরাসরি লিংক।
+const videos = [
+  { title: "প্রথম ভিডিও", thumb: "https://via.placeholder.com/300x170", src: "https://example.com/video1.mp4" },
+  { title: "দ্বিতীয় ভিডিও", thumb: "https://via.placeholder.com/300x170", src: "https://example.com/video2.mp4" }
+];
+
+const AD_SECONDS = 10;
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const adBox = document.getElementById('adBox');
+const skipBtn = document.getElementById('skipBtn');
+const playerBox = document.getElementById('playerBox');
+const player = document.getElementById('player');
+const vtitle = document.getElementById('vtitle');
+const dl = document.getElementById('dl');
+let timer = null;
+
+videos.forEach(function (v) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<img src="' + v.thumb + '"><h3>' + v.title + '</h3>';
+  card.onclick = function () { openVideo(v); };
+  grid.appendChild(card);
+});
+
+function openVideo(v) {
+  modal.style.display = 'block';
+  playerBox.style.display = 'none';
+  adBox.style.display = 'block';
+  let left = AD_SECONDS;
+  skipBtn.disabled = true;
+  skipBtn.classList.remove('ready');
+  skipBtn.textContent = 'স্কিপ করতে ' + left + ' সেকেন্ড অপেক্ষা করুন';
+  clearInterval(timer);
+  timer = setInterval(function () {
+    left--;
+    if (left > 0) {
+      skipBtn.textContent = 'স্কিপ করতে ' + left + ' সেকেন্ড অপেক্ষা করুন';
+    } else {
+      clearInterval(timer);
+      skipBtn.disabled = false;
+      skipBtn.classList.add('ready');
+      skipBtn.textContent = 'বিজ্ঞাপন স্কিপ করুন';
+    }
+  }, 1000);
+  skipBtn.onclick = function () {
+    if (skipBtn.disabled) return;
+    adBox.style.display = 'none';
+    playerBox.style.display = 'block';
+    player.src = v.src;
+    vtitle.textContent = v.title;
+    dl.href = v.src;
+    player.play();
+  };
+}
+
+document.getElementById('close').onclick = function () {
+  modal.style.display = 'none';
+  player.pause();
+  player.removeAttribute('src');
+  clearInterval(timer);
+};
+</script>
+
+</body>
+</html>
